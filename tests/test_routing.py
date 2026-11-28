@@ -76,7 +76,7 @@ class TestResolveProfile:
 
 class TestResolveAlias:
     def test_sonnet(self):
-        assert resolve_alias("sonnet") == "claude-sonnet-4-5-20250929"
+        assert resolve_alias("sonnet") == "claude-sonnet-5-5"
 
     def test_opus(self):
         assert resolve_alias("opus") == "claude-opus-4-6-20250918"
@@ -88,7 +88,7 @@ class TestResolveAlias:
         assert resolve_alias("flash") == "gemini-2.5-flash"
 
     def test_case_insensitive(self):
-        assert resolve_alias("SONNET") == "claude-sonnet-4-5-20250929"
+        assert resolve_alias("SONNET") == "claude-sonnet-5-5"
         assert resolve_alias("Flash") == "gemini-2.5-flash"
 
     def test_unknown(self):

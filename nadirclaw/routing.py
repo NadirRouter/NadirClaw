@@ -148,6 +148,7 @@ MODEL_REGISTRY: Dict[str, Dict[str, Any]] = {
     "openai-codex/gpt-5.3-codex": {"context_window": 400_000, "cost_per_m_input": 1.75, "cost_per_m_output": 14.00, "has_vision": False},
     # Anthropic
     "claude-opus-4-6-20250918": {"context_window": 200_000, "cost_per_m_input": 5.00, "cost_per_m_output": 25.00, "has_vision": True},
+    "claude-sonnet-5-5": {"context_window": 1_000_000, "cost_per_m_input": 2.00, "cost_per_m_output": 10.00, "has_vision": True},
     "claude-sonnet-4-5-20250929": {"context_window": 200_000, "cost_per_m_input": 3.00, "cost_per_m_output": 15.00, "has_vision": True},
     "claude-haiku-4-5-20251001": {"context_window": 200_000, "cost_per_m_input": 1.00, "cost_per_m_output": 5.00, "has_vision": True},
     "claude-opus-4-20250514": {"context_window": 200_000, "cost_per_m_input": 5.00, "cost_per_m_output": 25.00, "has_vision": True},
@@ -203,10 +204,10 @@ _merge_external_model_metadata()
 # ---------------------------------------------------------------------------
 
 MODEL_ALIASES: Dict[str, str] = {
-    "sonnet": "claude-sonnet-4-5-20250929",
+    "sonnet": "claude-sonnet-5-5",
     "opus": "claude-opus-4-6-20250918",
     "haiku": "claude-haiku-4-5-20251001",
-    "claude": "claude-sonnet-4-5-20250929",
+    "claude": "claude-sonnet-5-5",
     "gpt4": "gpt-4.1",
     "gpt4o": "gpt-4o",
     "gpt4-mini": "gpt-4.1-mini",

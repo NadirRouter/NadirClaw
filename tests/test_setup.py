@@ -254,7 +254,7 @@ class TestSelectDefaultModel:
 
     def test_anthropic_complex(self):
         result = select_default_model("complex", ["anthropic"])
-        assert result == "claude-sonnet-4-5-20250929"
+        assert result == "claude-sonnet-5-5"
 
     def test_openai_reasoning(self):
         result = select_default_model("reasoning", ["openai"])
