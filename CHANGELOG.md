@@ -4,6 +4,11 @@ All notable changes to NadirClaw will be documented in this file.
 
 ## [Unreleased]
 
+## [0.26.1] - 2026-11-28
+
+### Fixed
+- **Anthropic presets move off Claude Sonnet 4.5 before it retires on 2026-11-30.** After that date `claude-sonnet-4-5-20250929` returns 404. The `complex` and `reasoning` Anthropic presets in `nadirclaw setup` and the `sonnet` / `claude` aliases now point to `claude-sonnet-5-5` (1M context, $2 / $10 per MTok). Existing configs that name Sonnet 4.5 explicitly are not rewritten: change `NADIRCLAW_COMPLEX_MODEL` / `NADIRCLAW_REASONING_MODEL` in `~/.nadirclaw/.env` or rerun `nadirclaw setup`. (#122, #121)
+
 ### Docs
 - **Goose setup**: a Goose custom-provider file (`docs/goose/nadirclaw.json`) and install steps, the route Goose's contribution policy recommends for OpenAI-compatible services.
 
