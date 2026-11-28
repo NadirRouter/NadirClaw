@@ -28,7 +28,7 @@ def test_current_choices_and_legacy_metadata(monkeypatch):
     assert get_context_window("minimax/saved-custom") == 12345
     assert resolve_alias("minimax-m2.7") == "minimax/MiniMax-M2.7"
     assert get_context_window("minimax/MiniMax-M2.7") == 204_800
-    assert resolve_alias("sonnet") == "claude-sonnet-4-5-20250929"
+    assert resolve_alias("sonnet") == "claude-sonnet-5-5"
 
 
 @pytest.mark.asyncio

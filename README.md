@@ -399,7 +399,7 @@ NADIRCLAW_SIMPLE_MODEL=gemini-3-flash-preview          # cheap/free model
 NADIRCLAW_COMPLEX_MODEL=gemini-2.5-pro                 # premium model
 NADIRCLAW_REASONING_MODEL=o3                           # reasoning tasks (optional, defaults to complex)
 NADIRCLAW_FREE_MODEL=ollama/llama3.1:8b                # free fallback (optional, defaults to simple)
-NADIRCLAW_FALLBACK_CHAIN=gpt-4.1,claude-sonnet-4-5-20250929,gemini-2.5-flash  # cascade order on failure (optional)
+NADIRCLAW_FALLBACK_CHAIN=gpt-4.1,claude-sonnet-5-5,gemini-2.5-flash  # cascade order on failure (optional)
 ```
 
 ### Example Setups
@@ -407,9 +407,9 @@ NADIRCLAW_FALLBACK_CHAIN=gpt-4.1,claude-sonnet-4-5-20250929,gemini-2.5-flash  # 
 | Setup | Simple Model | Complex Model | API Keys Needed |
 |---|---|---|---|
 | **Gemini + Gemini** | `gemini-2.5-flash` | `gemini-2.5-pro` | `GEMINI_API_KEY` |
-| **Gemini + Claude** | `gemini-2.5-flash` | `claude-sonnet-4-5-20250929` | `GEMINI_API_KEY` + `ANTHROPIC_API_KEY` |
-| **Claude + Ollama** | `ollama/llama3.1:8b` | `claude-sonnet-4-5-20250929` | `ANTHROPIC_API_KEY` |
-| **Claude + Claude** | `claude-haiku-4-5-20251001` | `claude-sonnet-4-5-20250929` | `ANTHROPIC_API_KEY` |
+| **Gemini + Claude** | `gemini-2.5-flash` | `claude-sonnet-5-5` | `GEMINI_API_KEY` + `ANTHROPIC_API_KEY` |
+| **Claude + Ollama** | `ollama/llama3.1:8b` | `claude-sonnet-5-5` | `ANTHROPIC_API_KEY` |
+| **Claude + Claude** | `claude-haiku-4-5-20251001` | `claude-sonnet-5-5` | `ANTHROPIC_API_KEY` |
 | **OpenAI + Ollama** | `ollama/llama3.1:8b` | `gpt-4.1` | `OPENAI_API_KEY` |
 | **OpenAI + OpenAI** | `gpt-4.1-mini` | `gpt-4.1` | `OPENAI_API_KEY` |
 | **DeepSeek + DeepSeek** | `deepseek/deepseek-v4-flash` | `deepseek/deepseek-v4-pro` | `DEEPSEEK_API_KEY` |
@@ -692,7 +692,7 @@ You can also mix custom endpoints with cloud providers:
 # Local model for simple, cloud for complex
 NADIRCLAW_API_BASE=http://localhost:8000/v1 \
 NADIRCLAW_SIMPLE_MODEL=openai/local-llama \
-NADIRCLAW_COMPLEX_MODEL=claude-sonnet-4-5-20250929 \
+NADIRCLAW_COMPLEX_MODEL=claude-sonnet-5-5 \
 nadirclaw serve
 ```
 
@@ -1099,7 +1099,7 @@ Use short names instead of full model IDs:
 
 | Alias | Resolves To |
 |---|---|
-| `sonnet` | `claude-sonnet-4-5-20250929` |
+| `sonnet` | `claude-sonnet-5-5` |
 | `opus` | `claude-opus-4-6-20250918` |
 | `haiku` | `claude-haiku-4-5-20251001` |
 | `gpt4` | `gpt-4.1` |
@@ -1453,7 +1453,7 @@ NadirClaw uses a binary complexity classifier based on sentence embeddings:
    - **Gemini models** — called natively via the [Google GenAI SDK](https://github.com/googleapis/python-genai) for best performance
    - **All other models** — called via [LiteLLM](https://docs.litellm.ai), which provides a unified interface to 100+ providers
 
-6. **Fallback chains**: If the selected model fails (429 rate limit, 5xx error, or timeout), NadirClaw cascades through a configurable fallback chain. A provider that stalls counts as failed after `NADIRCLAW_PROVIDER_TIMEOUT` seconds (default 120). Set `NADIRCLAW_FALLBACK_CHAIN=gpt-4.1,claude-sonnet-4-5-20250929,gemini-2.5-flash` to define the order. Default chain uses all your configured tier models.
+6. **Fallback chains**: If the selected model fails (429 rate limit, 5xx error, or timeout), NadirClaw cascades through a configurable fallback chain. A provider that stalls counts as failed after `NADIRCLAW_PROVIDER_TIMEOUT` seconds (default 120). Set `NADIRCLAW_FALLBACK_CHAIN=gpt-4.1,claude-sonnet-5-5,gemini-2.5-flash` to define the order. Default chain uses all your configured tier models.
 
 7. **Per-model rate limiting**: Protect against runaway costs and provider quota exhaustion with configurable RPM limits per model. When a model hits its limit, NadirClaw automatically triggers the fallback chain — no failed requests. Configure via `NADIRCLAW_MODEL_RATE_LIMITS=gemini-3-flash-preview=30,gpt-4.1=60` or set a blanket default with `NADIRCLAW_DEFAULT_MODEL_RPM=120`. Monitor usage in real-time at `/v1/rate-limits`.
 

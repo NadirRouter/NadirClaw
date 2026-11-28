@@ -251,7 +251,7 @@ class Settings:
 
         Defaults to [COMPLEX_MODEL, SIMPLE_MODEL] (existing behavior).
         Set NADIRCLAW_FALLBACK_CHAIN to customize, e.g.:
-          NADIRCLAW_FALLBACK_CHAIN=gpt-4.1,claude-sonnet-4-5-20250929,gemini-2.5-flash
+          NADIRCLAW_FALLBACK_CHAIN=gpt-4.1,claude-sonnet-5-5,gemini-2.5-flash
         """
         raw = os.getenv("NADIRCLAW_FALLBACK_CHAIN", "")
         if raw:
@@ -269,7 +269,7 @@ class Settings:
         Per-tier chains are configured via env vars:
           NADIRCLAW_SIMPLE_FALLBACK=gemini-2.5-flash,gemini-3-flash-preview
           NADIRCLAW_MID_FALLBACK=gpt-4.1-mini,gemini-2.5-flash
-          NADIRCLAW_COMPLEX_FALLBACK=claude-sonnet-4-5-20250929,gpt-4.1
+          NADIRCLAW_COMPLEX_FALLBACK=claude-sonnet-5-5,gpt-4.1
 
         When a per-tier chain is set, it is used instead of the global chain.
         If no per-tier chain is configured, falls back to the global FALLBACK_CHAIN.

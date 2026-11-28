@@ -91,7 +91,7 @@ _TIER_DEFAULTS = {
         "minimax": MINIMAX_MODELS[0],
     },
     "complex": {
-        "anthropic": "claude-sonnet-4-5-20250929",
+        "anthropic": "claude-sonnet-5-5",
         "openai": "gpt-4.1",
         "google": "gemini-2.5-pro",
         "deepseek": "deepseek/deepseek-reasoner",
@@ -101,7 +101,7 @@ _TIER_DEFAULTS = {
     "reasoning": {
         "openai": "o3",
         "deepseek": "deepseek/deepseek-reasoner",
-        "anthropic": "claude-sonnet-4-5-20250929",
+        "anthropic": "claude-sonnet-5-5",
         "google": "gemini-2.5-pro",
     },
     "free": {
