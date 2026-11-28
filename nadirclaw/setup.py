@@ -84,7 +84,7 @@ OLLAMA_DEFAULT_API_BASE = "http://localhost:11434"
 _TIER_DEFAULTS = {
     "simple": {
         "google": "gemini-2.5-flash",
-        "openai": "gpt-4.1-mini",
+        "openai": "gpt-6-luna",
         "deepseek": "deepseek/deepseek-chat",
         "ollama": "ollama/llama3.1:8b",
         "anthropic": "claude-haiku-4-5-20251001",
@@ -92,7 +92,7 @@ _TIER_DEFAULTS = {
     },
     "complex": {
         "anthropic": "claude-sonnet-5-5",
-        "openai": "gpt-4.1",
+        "openai": "gpt-6-luna",
         "google": "gemini-2.5-pro",
         "deepseek": "deepseek/deepseek-reasoner",
         "ollama": "ollama/qwen3:32b",
@@ -1016,7 +1016,7 @@ def run_setup_wizard(reconfigure: bool = False):
     # Complex (required)
     complex_model = prompt_model_selection("complex", tiers["complex"], providers) if tiers["complex"] else None
     if not complex_model:
-        complex_model = select_default_model("complex", providers) or "gpt-4.1"
+        complex_model = select_default_model("complex", providers) or "gpt-6-luna"
         click.echo(f"  Using default complex model: {complex_model}\n")
 
     # Reasoning (optional)

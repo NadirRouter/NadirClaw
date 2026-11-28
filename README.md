@@ -399,7 +399,7 @@ NADIRCLAW_SIMPLE_MODEL=gemini-3-flash-preview          # cheap/free model
 NADIRCLAW_COMPLEX_MODEL=gemini-2.5-pro                 # premium model
 NADIRCLAW_REASONING_MODEL=o3                           # reasoning tasks (optional, defaults to complex)
 NADIRCLAW_FREE_MODEL=ollama/llama3.1:8b                # free fallback (optional, defaults to simple)
-NADIRCLAW_FALLBACK_CHAIN=gpt-4.1,claude-sonnet-5-5,gemini-2.5-flash  # cascade order on failure (optional)
+NADIRCLAW_FALLBACK_CHAIN=gpt-6-luna,claude-sonnet-5-5,gemini-2.5-flash  # cascade order on failure (optional)
 ```
 
 ### Example Setups
@@ -410,8 +410,8 @@ NADIRCLAW_FALLBACK_CHAIN=gpt-4.1,claude-sonnet-5-5,gemini-2.5-flash  # cascade o
 | **Gemini + Claude** | `gemini-2.5-flash` | `claude-sonnet-5-5` | `GEMINI_API_KEY` + `ANTHROPIC_API_KEY` |
 | **Claude + Ollama** | `ollama/llama3.1:8b` | `claude-sonnet-5-5` | `ANTHROPIC_API_KEY` |
 | **Claude + Claude** | `claude-haiku-4-5-20251001` | `claude-sonnet-5-5` | `ANTHROPIC_API_KEY` |
-| **OpenAI + Ollama** | `ollama/llama3.1:8b` | `gpt-4.1` | `OPENAI_API_KEY` |
-| **OpenAI + OpenAI** | `gpt-4.1-mini` | `gpt-4.1` | `OPENAI_API_KEY` |
+| **OpenAI + Ollama** | `ollama/llama3.1:8b` | `gpt-6-luna` | `OPENAI_API_KEY` |
+| **OpenAI + OpenAI** | `gpt-6-luna` | `gpt-6-luna` | `OPENAI_API_KEY` |
 | **DeepSeek + DeepSeek** | `deepseek/deepseek-v4-flash` | `deepseek/deepseek-v4-pro` | `DEEPSEEK_API_KEY` |
 | **OpenAI Codex** | `gemini-2.5-flash` | `openai-codex/gpt-5.3-codex` | `GEMINI_API_KEY` + OAuth login |
 | **Fully local** | `ollama/llama3.1:8b` | `ollama/qwen3:32b` | None |
@@ -1400,7 +1400,7 @@ All models OK. Start the router with: nadirclaw serve
 Exits with code 1 if any model fails, so it works in CI. Override models inline:
 
 ```bash
-nadirclaw test --simple-model gemini-2.5-flash --complex-model gpt-4.1
+nadirclaw test --simple-model gemini-2.5-flash --complex-model gpt-6-luna
 nadirclaw test --timeout 10
 ```
 

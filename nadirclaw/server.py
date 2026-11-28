@@ -1000,6 +1000,37 @@ def _reasoning_passthrough(provider: str | None, litellm_model: str) -> bool:
     return litellm_model.startswith(("deepseek/", "deepseek-"))
 
 
+# OpenAI's GPT-6 models reason by default (reasoning_effort "medium"), and while they
+# reason they reject temperature, top_p, top_logprobs and logprobs: LiteLLM raises
+# UnsupportedParamsError before the request is sent. GPT-4.1 never reasoned, and OpenAI's
+# GPT-6 migration guide says to keep the current effective effort where the model
+# supports it, which for a GPT-4.1 caller is "none".
+_GPT6_NONE_EFFORT_MODELS = ("gpt-6-luna", "gpt-6-sol", "gpt-6.1-terra")
+_REASONING_REJECTED_PARAMS = ("temperature", "top_p", "top_logprobs", "logprobs")
+
+
+def _apply_gpt6_reasoning_rules(litellm_model: str, call_kwargs: dict[str, Any]) -> None:
+    """Keep a chat call that worked on GPT-4.1 valid on a GPT-6 model.
+
+    Without a client reasoning_effort, a model that supports "none" gets it, so the
+    client's temperature and top_p still apply. A call that still reasons (the client
+    asked for it, or the model has no "none") drops the sampling params it rejects.
+    """
+    model = litellm_model.removeprefix("openai/")
+    if not model.startswith("gpt-6"):
+        return
+    if not call_kwargs.get("reasoning_effort") and model in _GPT6_NONE_EFFORT_MODELS:
+        call_kwargs["reasoning_effort"] = "none"
+    if call_kwargs.get("reasoning_effort") != "none":
+        for key in _REASONING_REJECTED_PARAMS:
+            call_kwargs.pop(key, None)
+    if "reasoning_effort" in call_kwargs:
+        # Older LiteLLM catalogs don't know GPT-6 models take reasoning_effort.
+        allowed = call_kwargs.setdefault("allowed_openai_params", [])
+        if "reasoning_effort" not in allowed:
+            allowed.append("reasoning_effort")
+
+
 async def _call_litellm(
     model: str,
     request: "ChatCompletionRequest",
@@ -1072,6 +1103,7 @@ async def _call_litellm(
         call_kwargs["allowed_openai_params"] = [
             key for key in ("reasoning_effort", "thinking") if key in call_kwargs
         ]
+    _apply_gpt6_reasoning_rules(litellm_model, call_kwargs)
 
     if cred_provider and cred_provider != "ollama":
         api_key = get_credential(cred_provider)
@@ -2025,6 +2057,7 @@ async def _stream_litellm(
         call_kwargs["allowed_openai_params"] = [
             key for key in ("reasoning_effort", "thinking") if key in call_kwargs
         ]
+    _apply_gpt6_reasoning_rules(litellm_model, call_kwargs)
 
     if cred_provider and cred_provider != "ollama":
         api_key = get_credential(cred_provider)
