@@ -258,7 +258,7 @@ class TestSelectDefaultModel:
 
     def test_openai_reasoning(self):
         result = select_default_model("reasoning", ["openai"])
-        assert result == "o3"
+        assert result == "gpt-6-sol"
 
     def test_ollama_free(self):
         result = select_default_model("free", ["ollama"])

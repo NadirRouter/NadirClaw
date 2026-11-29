@@ -99,7 +99,10 @@ _TIER_DEFAULTS = {
         "minimax": MINIMAX_MODELS[1],
     },
     "reasoning": {
-        "openai": "o3",
+        # o3 shuts down 11 Dec 2026. OpenAI's named successor, gpt-6.1-sol, takes
+        # tool calls only through the Responses API, so it would break agent
+        # traffic here. gpt-6-sol takes tools on Chat Completions.
+        "openai": "gpt-6-sol",
         "deepseek": "deepseek/deepseek-reasoner",
         "anthropic": "claude-sonnet-5-5",
         "google": "gemini-2.5-pro",

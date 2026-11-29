@@ -397,7 +397,7 @@ Configure which model handles each tier:
 ```bash
 NADIRCLAW_SIMPLE_MODEL=gemini-3-flash-preview          # cheap/free model
 NADIRCLAW_COMPLEX_MODEL=gemini-2.5-pro                 # premium model
-NADIRCLAW_REASONING_MODEL=o3                           # reasoning tasks (optional, defaults to complex)
+NADIRCLAW_REASONING_MODEL=gpt-6-sol                    # reasoning tasks (optional, defaults to complex)
 NADIRCLAW_FREE_MODEL=ollama/llama3.1:8b                # free fallback (optional, defaults to simple)
 NADIRCLAW_FALLBACK_CHAIN=gpt-6-luna,claude-sonnet-5-5,gemini-2.5-flash  # cascade order on failure (optional)
 ```
