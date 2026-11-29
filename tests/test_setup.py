@@ -275,9 +275,9 @@ class TestSelectDefaultModel:
 
     def test_respects_available_list(self):
         """Should only return a default that appears in the available list."""
-        available = [{"model": "gpt-4.1-mini"}, {"model": "gpt-5-mini"}]
+        available = [{"model": "gpt-6-luna"}, {"model": "gpt-5-mini"}]
         result = select_default_model("simple", ["openai"], available=available)
-        assert result == "gpt-4.1-mini"
+        assert result == "gpt-6-luna"
 
     def test_skips_unavailable_default(self):
         """If preferred default isn't in available list, try next provider."""
