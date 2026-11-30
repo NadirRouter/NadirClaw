@@ -210,9 +210,12 @@ MODEL_ALIASES: Dict[str, str] = {
     "opus": "claude-opus-4-6-20250918",
     "haiku": "claude-haiku-4-5-20251001",
     "claude": "claude-sonnet-5-5",
-    "gpt4": "gpt-4.1",
-    "gpt4o": "gpt-4o",
-    "gpt4-mini": "gpt-4.1-mini",
+    # GPT-4.1, GPT-4.1 mini and GPT-4o shut down 14 Jan 2027 (#121). The aliases
+    # follow OpenAI's named replacement, as the presets did in #124. Clients that
+    # want a GPT-4 model until then can name it directly.
+    "gpt4": "gpt-6-luna",
+    "gpt4o": "gpt-6-luna",
+    "gpt4-mini": "gpt-6-luna",
     "gpt5": "gpt-5.2",
     "gpt5-mini": "gpt-5-mini",
     "o3": "o3",

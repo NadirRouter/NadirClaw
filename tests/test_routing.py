@@ -82,7 +82,9 @@ class TestResolveAlias:
         assert resolve_alias("opus") == "claude-opus-4-6-20250918"
 
     def test_gpt4(self):
-        assert resolve_alias("gpt4") == "gpt-4.1"
+        # GPT-4.1 / GPT-4o shut down 14 Jan 2027; the aliases follow gpt-6-luna (#121).
+        for alias in ("gpt4", "gpt4o", "gpt4-mini"):
+            assert resolve_alias(alias) == "gpt-6-luna"
 
     def test_flash(self):
         assert resolve_alias("flash") == "gemini-2.5-flash"
