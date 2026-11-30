@@ -92,3 +92,58 @@ def test_custom_api_base_is_passed_to_probe():
     assert calls["openai/qwen/qwen3.7-flash"]["api_base"] == "https://gateway.example/v1"
     # Gemini is called natively by the server, so it must not get the gateway base.
     assert "api_base" not in calls["gemini/gemini-2.5-pro"]
+
+
+def _resp(content, finish_reason):
+    fake_resp = MagicMock()
+    fake_resp.choices = [MagicMock()]
+    fake_resp.choices[0].message.content = content
+    fake_resp.choices[0].finish_reason = finish_reason
+    return fake_resp
+
+
+def test_gpt6_probe_gets_the_server_reasoning_rules():
+    """The probe applies the server's GPT-6 rules (#121): at the default effort
+    gpt-6-luna can spend all 10 probe tokens reasoning and reply with nothing."""
+    with patch("nadirclaw.credentials.get_credential", return_value=None), \
+         patch("nadirclaw.settings.settings") as mock_settings, \
+         patch("litellm.completion", return_value=_ok_resp()) as mock_litellm:
+        mock_settings.SIMPLE_MODEL = "gpt-6-luna"
+        mock_settings.COMPLEX_MODEL = "gpt-4.1-mini"
+        mock_settings.API_BASE = ""
+        result = CliRunner().invoke(main, ["test"])
+
+    assert result.exit_code == 0, result.output
+    calls = {c.kwargs["model"]: c.kwargs for c in mock_litellm.call_args_list}
+    assert calls["gpt-6-luna"]["reasoning_effort"] == "none"
+    assert "reasoning_effort" in calls["gpt-6-luna"]["allowed_openai_params"]
+    # Models outside GPT-6 are probed as before.
+    assert "reasoning_effort" not in calls["gpt-4.1-mini"]
+
+
+def test_empty_reply_at_the_token_limit_is_explained():
+    """gpt-6.1-sol has no "none" effort, so it can still run out of probe tokens."""
+    with patch("nadirclaw.credentials.get_credential", return_value=None), \
+         patch("nadirclaw.settings.settings") as mock_settings, \
+         patch("litellm.completion", return_value=_resp(None, "length")) as mock_litellm:
+        mock_settings.SIMPLE_MODEL = "gpt-6.1-sol"
+        mock_settings.COMPLEX_MODEL = "gpt-6.1-sol"
+        mock_settings.API_BASE = ""
+        result = CliRunner().invoke(main, ["test"])
+
+    assert result.exit_code == 0, result.output
+    assert "reasoning_effort" not in mock_litellm.call_args.kwargs
+    assert "finish_reason=length" in result.output
+
+
+def test_normal_reply_has_no_note():
+    with patch("nadirclaw.credentials.get_credential", return_value=None), \
+         patch("nadirclaw.settings.settings") as mock_settings, \
+         patch("litellm.completion", return_value=_resp("ok", "stop")):
+        mock_settings.SIMPLE_MODEL = "gpt-6-luna"
+        mock_settings.COMPLEX_MODEL = "gpt-6-luna"
+        mock_settings.API_BASE = ""
+        result = CliRunner().invoke(main, ["test"])
+
+    assert result.exit_code == 0, result.output
+    assert "Note:" not in result.output

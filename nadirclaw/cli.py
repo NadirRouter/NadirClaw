@@ -1872,11 +1872,14 @@ def test(simple_model, complex_model, timeout):
         click.echo(f"\n  [{tier}] {model}")
         click.echo(f"  {'─' * 46}")
         t0 = _time.time()
+        finish_reason = None
         try:
             if use_anthropic_oauth and _is_anthropic_model(model):
                 content = _probe_anthropic_oauth(model, probe, anthropic_token, timeout)
             else:
                 import litellm
+
+                from nadirclaw.server import _apply_gpt6_reasoning_rules
 
                 call_kwargs = {}
                 # Same api_base rule as the server, so the probe hits the
@@ -1885,6 +1888,10 @@ def test(simple_model, complex_model, timeout):
                     call_kwargs["api_base"] = settings.OLLAMA_API_BASE
                 elif settings.API_BASE and not model.startswith("gemini/"):
                     call_kwargs["api_base"] = settings.API_BASE
+                # Same GPT-6 rules as the server. Without them a GPT-6 model
+                # reasons by default and can spend the whole probe budget
+                # before it writes a reply.
+                _apply_gpt6_reasoning_rules(model, call_kwargs)
                 resp = litellm.completion(
                     model=model,
                     messages=probe,
@@ -1893,10 +1900,16 @@ def test(simple_model, complex_model, timeout):
                     **call_kwargs,
                 )
                 content = resp.choices[0].message.content or ""
+                finish_reason = resp.choices[0].finish_reason
             latency = int((_time.time() - t0) * 1000)
             click.echo(f"  Status:   OK")
             click.echo(f"  Latency:  {latency}ms")
             click.echo(f"  Reply:    {content.strip()!r}")
+            if not content.strip() and finish_reason == "length":
+                click.echo(
+                    "  Note:     the model used the 10-token probe budget before "
+                    "replying (finish_reason=length). The key and model name work."
+                )
         except Exception as e:
             latency = int((_time.time() - t0) * 1000)
             click.echo(f"  Status:   FAILED ({latency}ms)")
