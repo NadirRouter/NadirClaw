@@ -1102,7 +1102,7 @@ Use short names instead of full model IDs:
 | `sonnet` | `claude-sonnet-5-5` |
 | `opus` | `claude-opus-4-6-20250918` |
 | `haiku` | `claude-haiku-4-5-20251001` |
-| `gpt4` | `gpt-4.1` |
+| `gpt4`, `gpt4o`, `gpt4-mini` | `gpt-6-luna` |
 | `gpt5` | `gpt-5.2` |
 | `flash` | `gemini-2.5-flash` |
 | `gemini-pro` | `gemini-2.5-pro` |
