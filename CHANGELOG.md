@@ -4,8 +4,18 @@ All notable changes to NadirClaw will be documented in this file.
 
 ## [Unreleased]
 
+## [0.26.2] - 2026-12-07
+
+### Fixed
+- **OpenAI reasoning preset moves off o3 before it shuts down on 2026-12-11.** The `reasoning` OpenAI preset now points to `gpt-6-sol` ($2 / $10 per MTok, 1.05M context), which takes tool calls on Chat Completions. OpenAI's named replacement, `gpt-6.1-sol`, takes tools only through the Responses API, so agent traffic through NadirClaw would break on it. The `o3` registry entry and alias stay so existing configs still price. (#125)
+- **OpenAI simple and complex presets move off GPT-4.1 and GPT-4.1 mini before they shut down on 2027-01-14.** Both now point to `gpt-6-luna`. GPT-6 models reason by default, so calls without a client `reasoning_effort` get `none` where the model supports it, and calls that still reason drop the `temperature` / `top_p` that LiteLLM rejects. The GPT-4.1 registry entries stay for pricing and the savings baseline. (#124)
+- **The `gpt4`, `gpt4o` and `gpt4-mini` aliases resolve to `gpt-6-luna`**, since GPT-4.1, GPT-4.1 mini and GPT-4o all stop accepting requests on 2027-01-14. (#127)
+- **`nadirclaw test` applies the same GPT-6 reasoning rules** as the server. Before, a GPT-6 model could spend the 10-token probe budget reasoning and return an empty reply; the probe now says so when that happens. (#126)
+
+Existing configs that name o3 or GPT-4.1 explicitly are not rewritten: change the model in `~/.nadirclaw/.env` or rerun `nadirclaw setup`.
+
 ### Docs
-- **README and PyPI page name the hosted product Nadir, not "Nadir Pro"**, and link getnadir.com and Nadir Code (code.getnadir.com). The Gemini quick-start line no longer quotes a free-tier request quota, which Google changes. PyPI project links now point to getnadir.com, the docs, and the NadirRouter/NadirClaw repository.
+- **README and PyPI page name the hosted product Nadir, not "Nadir Pro"**, and link getnadir.com and Nadir Code (code.getnadir.com). The Gemini quick-start line no longer quotes a free-tier request quota, which Google changes. PyPI project links now point to getnadir.com, the docs, and the NadirRouter/NadirClaw repository. (#128)
 
 ## [0.26.1] - 2026-11-28
 

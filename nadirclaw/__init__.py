@@ -1,3 +1,3 @@
 """NadirClaw — Source-available LLM router."""
 
-__version__ = "0.26.1"
+__version__ = "0.26.2"
