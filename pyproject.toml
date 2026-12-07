@@ -38,9 +38,12 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/doramirdor/NadirClaw"
-Repository = "https://github.com/doramirdor/NadirClaw"
-Issues = "https://github.com/doramirdor/NadirClaw/issues"
+Homepage = "https://getnadir.com"
+"Nadir Code" = "https://code.getnadir.com"
+Documentation = "https://getnadir.com/docs/"
+Repository = "https://github.com/NadirRouter/NadirClaw"
+Issues = "https://github.com/NadirRouter/NadirClaw/issues"
+Changelog = "https://github.com/NadirRouter/NadirClaw/blob/main/CHANGELOG.md"
 
 [project.scripts]
 nadirclaw = "nadirclaw.cli:main"
