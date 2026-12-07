@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  NadirClaw is the source-available, self-hosted core of <a href="https://getnadir.com?ref=readme-about">Nadir</a>, the hosted LLM router built by the same team. It is licensed under PolyForm Noncommercial 1.0.0, so it is source-available, not open source.
+  NadirClaw is the source-available, self-hosted core of <a href="https://getnadir.com?ref=readme-about">Nadir</a> (getnadir.com), the hosted LLM router built by the same team. The team also makes <a href="https://code.getnadir.com?ref=readme-about">Nadir Code</a> (code.getnadir.com), a Mac app for Codex and Claude Code. NadirClaw is licensed under PolyForm Noncommercial 1.0.0, so it is source-available, not open source.
 </p>
 
 <p align="center">
@@ -30,11 +30,11 @@
 </p>
 
 <p align="center">
-  <a href="https://getnadir.com?ref=readme-nav"><strong>Nadir Pro (hosted)</strong></a> · <a href="#quick-start">Quick Start</a> · <a href="#nadirclaw-vs-nadir-pro">NadirClaw vs Pro</a> · <a href="docs/comparison.md">Comparisons</a> · <a href="https://github.com/doramirdor/nadirclaw-action">GitHub Action</a>
+  <a href="https://getnadir.com?ref=readme-nav"><strong>Nadir (hosted)</strong></a> · <a href="https://code.getnadir.com?ref=readme-nav"><strong>Nadir Code (Mac app)</strong></a> · <a href="#quick-start">Quick Start</a> · <a href="#nadirclaw-vs-hosted-nadir">NadirClaw vs hosted Nadir</a> · <a href="docs/comparison.md">Comparisons</a> · <a href="https://github.com/doramirdor/nadirclaw-action">GitHub Action</a>
 </p>
 
 <p align="center">
-  <sub>Running real traffic or a team? <a href="https://getnadir.com?ref=readme-hero">Nadir Pro</a> adds a trained classifier, a live dashboard, and team billing. <strong>Bring your own provider keys; Nadir charges a flat $0.002 per request, first 50 a month free, never a cut of savings.</strong></sub>
+  <sub>Running real traffic or a team? <a href="https://getnadir.com?ref=readme-hero">Nadir</a>, the hosted router, adds a trained classifier, a live dashboard, and team billing. <strong>Bring your own provider keys; Nadir charges a flat $0.002 per request, first 50 a month free, never a cut of savings.</strong></sub>
 </p>
 
 ---
@@ -74,7 +74,7 @@ SIMPLE  "Write a docstring"         → gemini-flash    $0.0002
 Three moves, on every request:
 
 1. **Route** — a ~10ms embedding classifier predicts the *smallest* model likely to answer and sends the prompt there first. Routing modifiers (agentic tool loops, reasoning markers, vision content, long context) can override the score and force a stronger tier.
-2. **Verify** — the cheap answer is scored against quality heuristics (refusals, truncation, JSON-format failures) before it ships. Pro swaps the heuristic for a trained reference-free verifier.
+2. **Verify** — the cheap answer is scored against quality heuristics (refusals, truncation, JSON-format failures) before it ships. Hosted Nadir swaps the heuristic for a trained reference-free verifier.
 3. **Escalate** — if the answer falls below the acceptance threshold (τ = 0.80), NadirClaw steps up to the next-best model automatically. You only pay for the big model when the small one wasn't enough.
 
 ## Benchmarks
@@ -83,8 +83,8 @@ Three moves, on every request:
   <img src="docs/images/proof.svg" alt="RouterBench reference-assisted research ceiling: −60% cost, 98.3% quality preserved, 0.961 verifier AUROC. Not production performance." width="100%" />
 </p>
 
-NadirClaw and Nadir Pro share the same routing architecture. The numbers
-below are from the trained classifier + DeBERTa verifier in Nadir Pro;
+NadirClaw and hosted Nadir share the same routing architecture. The numbers
+below are from the trained classifier + DeBERTa verifier in hosted Nadir;
 the NadirClaw classifier uses a simpler binary centroid that trades
 some accuracy for zero training cost. Both run the same cascade rule
 engine (`nadirclaw/cascade_rules/`).
@@ -94,7 +94,7 @@ engine (`nadirclaw/cascade_rules/`).
 > **Read this before quoting these numbers.** This is a reference-assisted
 > research ceiling: the verifier had the expensive model's reference answer,
 > which a production cascade does not have. It is not production performance
-> and not a savings forecast. The verifier that ships in Nadir Pro is
+> and not a savings forecast. The verifier that ships in hosted Nadir is
 > reference-free and does not see a reference answer. Nadir publishes no
 > universal production savings or quality percentage until it is measured on
 > outcome-labelled customer traffic.
@@ -163,11 +163,11 @@ nadirclaw serve --verbose
 
 That's it. NadirClaw starts on `http://localhost:8856` with sensible defaults (Gemini 3 Flash for simple, OpenAI Codex for complex). If you skip `nadirclaw setup`, the `serve` command will offer to run it on first launch.
 
-## NadirClaw vs Nadir Pro
+## NadirClaw vs hosted Nadir
 
-NadirClaw is the free, source-available core, licensed under PolyForm Noncommercial (free for noncommercial use). If you are routing production traffic or running a team, [**Nadir Pro**](https://getnadir.com?ref=readme-compare) is the hosted version with more accurate routing, team features, and analytics. Same routing philosophy, zero vendor lock-in (Pro lets you BYOK and you can always fall back to NadirClaw self-hosted).
+NadirClaw is the free, source-available core, licensed under PolyForm Noncommercial (free for noncommercial use). If you are routing production traffic or running a team, [**Nadir**](https://getnadir.com?ref=readme-compare) at getnadir.com is the hosted version with more accurate routing, team features, and analytics. Same routing philosophy, no vendor lock-in: hosted Nadir runs on your own provider keys, and you can always fall back to NadirClaw self-hosted.
 
-|  | NadirClaw (source-available, self-hosted) | [Nadir Pro](https://getnadir.com) (Hosted) |
+|  | NadirClaw (source-available, self-hosted) | [Nadir](https://getnadir.com) (hosted) |
 |---|---|---|
 | **License** | PolyForm Noncommercial 1.0.0 (free for noncommercial use; commercial license via [getnadir.com](https://getnadir.com)) | Proprietary |
 | **Deploy** | Self-hosted, localhost | `api.getnadir.com` or self-host via Docker |
@@ -177,12 +177,14 @@ NadirClaw is the free, source-available core, licensed under PolyForm Noncommerc
 | **Storage** | Local JSONL + SQLite | Postgres (Supabase), multi-tenant |
 | **Dashboard** | Terminal + local web | Hosted web dashboard, per-team analytics |
 | **Cost tracking** | `nadirclaw savings` CLI | Live dashboard, monthly invoices, projected savings |
-| **Extras** | Context optimize, fallback chains | Everything in Free, plus semantic cache, response healing, prompt caching passthrough |
+| **Extras** | Context optimize, fallback chains | Everything in NadirClaw, plus semantic cache, response healing, prompt caching passthrough |
 | **Team** | None | Org members, audit view, API key management, priority support (SSO on the roadmap) |
 | **Billing** | N/A | Own provider keys on every plan; the provider bills inference. Nadir charges a flat $0.002 per request (decision calls included) from a prepaid balance, first 50 requests a month free, no fee on savings. Business is the same rate and adds orgs, a signed DPA and on-prem on a yearly license. Enterprise is custom ([pricing](https://getnadir.com/pricing?ref=readme-table)) |
 | **Best for** | Solo devs, self-hosters, anyone who wants the router running locally | Teams routing real traffic who want a hosted dashboard and want someone else to maintain the classifier |
 
 **Start at [getnadir.com](https://getnadir.com/auth?mode=signup&ref=readme-start)** with your own provider keys (BYOK on every tier). The first 50 requests a month are free, then $0.002 per request.
+
+**Using Codex or Claude Code on a Mac?** [Nadir Code](https://code.getnadir.com?ref=readme-compare) (code.getnadir.com) is a Mac app (beta, Apple silicon) that picks a model and reasoning effort for each message, shortens long tool output, and keeps the agent sign-ins and sessions you already have.
 
 ## Features
 
@@ -191,7 +193,7 @@ NadirClaw is the free, source-available core, licensed under PolyForm Noncommerc
 - **Pluggable classifier** — `binary` (default, ~10ms centroid classifier), `distilbert` (3-class fine-tuned DistilBERT that natively predicts simple/mid/complex), or `laya` (Laya typed-decisions model, local CPU, opt-in extra). Select with `NADIRCLAW_COMPLEXITY_ANALYZER`
 - **Three-tier routing** — simple / mid / complex tiers with configurable score thresholds (`NADIRCLAW_TIER_THRESHOLDS`); set `NADIRCLAW_MID_MODEL` for a cost-effective middle tier
 - **N-tier YAML config** — one classifier head, any number of tiers. The default profile (`n2_default.yaml`) ships a cheap-and-strong two-tier cascade tuned on RouterArena (arena_F 0.7358, beats the legacy three-tier baseline). Switch profiles with `NADIRCLAW_TIERS_PROFILE=<name>`. Custom YAML profiles hot-reload from disk in <30s. See `nadirclaw/tier_config/` and the [N-tier docs](#n-tier-routing) below.
-- **Verifier-gated cascade** — cheap model first, score the response with a rule-based heuristic verifier (refusals, truncations, JSON-format failures, ~1ms), escalate to the next tier when the score falls below τ=0.80. Same architecture as Nadir Pro, swap the verifier for the trained DeBERTa cross-encoder. See `nadirclaw/cascade.py` (`Cascade` for 2-tier, `NTierCascade` for N≥2).
+- **Verifier-gated cascade** — cheap model first, score the response with a rule-based heuristic verifier (refusals, truncations, JSON-format failures, ~1ms), escalate to the next tier when the score falls below τ=0.80. Hosted Nadir uses the same architecture with the trained DeBERTa cross-encoder as the verifier. See `nadirclaw/cascade.py` (`Cascade` for 2-tier, `NTierCascade` for N≥2).
 - **Cascade rule engine** — declarative YAML rules drive per-prompt overrides: `force_escalate` on patterns where the verifier is unreliable (code, summarisation), `set_threshold` to raise the verifier bar on borderline domains, `force_cheap` for trivially-easy patterns, `set_max_tokens` for length budgeting. Hot-reload from disk; profiles live in `nadirclaw/cascade_rules/profiles/`.
 - **Agentic task detection** — auto-detects tool use, multi-step loops, and agent system prompts; forces complex model for agentic requests
 - **Reasoning detection** — identifies prompts needing chain-of-thought and routes to reasoning-optimized models
@@ -233,7 +235,7 @@ Install the dashboard extras: `pip install nadirclaw[dashboard]`
 - **Python 3.10+**
 - **git**
 - **At least one LLM provider:**
-  - [Google Gemini API key](https://aistudio.google.com/apikey) (free tier: 20 req/day)
+  - [Google Gemini API key](https://aistudio.google.com/apikey) (has a free tier)
   - [Ollama](https://ollama.com) running locally (free, no API key needed)
   - [Anthropic API key](https://console.anthropic.com/) for Claude models
   - [OpenAI API key](https://platform.openai.com/) for GPT models
@@ -592,7 +594,7 @@ print(result.score, result.accepted)
 
 **What is and is not released**
 
-| | NadirClaw (v0.19+) | Pro (Nadir hosted) |
+| | NadirClaw (v0.19+) | Hosted Nadir |
 | --- | --- | --- |
 | Frozen verifier weights | YES (`cascade-verifier-v1`, PolyForm Noncommercial 1.0.0) | YES |
 | Training pipeline | NO | YES (corpus + judge + curriculum) |

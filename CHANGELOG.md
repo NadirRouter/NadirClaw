@@ -4,6 +4,9 @@ All notable changes to NadirClaw will be documented in this file.
 
 ## [Unreleased]
 
+### Docs
+- **README and PyPI page name the hosted product Nadir, not "Nadir Pro"**, and link getnadir.com and Nadir Code (code.getnadir.com). The Gemini quick-start line no longer quotes a free-tier request quota, which Google changes. PyPI project links now point to getnadir.com, the docs, and the NadirRouter/NadirClaw repository.
+
 ## [0.26.1] - 2026-11-28
 
 ### Fixed
