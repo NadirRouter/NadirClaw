@@ -1,8 +1,8 @@
-# Routing all three NadirClaw tiers through one gateway key (UberLLM example)
+# Routing all three NadirClaw tiers through one gateway key (MartLLM example)
 
 This page is a worked example of pointing every NadirClaw tier at a single
-third-party OpenAI-compatible gateway, using [UberLLM](https://uberllm.dev) as
-the concrete case. It is **not an endorsement**. UberLLM is operated
+third-party OpenAI-compatible gateway, using [MartLLM](https://martllm.com) (formerly UberLLM) as
+the concrete case. It is **not an endorsement**. MartLLM is operated
 independently from the model labs it serves. The general recipe is the same as
 in the [Starveri example](starveri.md); what this page adds is a tier split
 where the simple, mid and complex models come from different labs (Qwen,
@@ -14,46 +14,46 @@ you already control.
 ## Transport: environment variables
 
 ```bash
-OPENAI_API_KEY=<your UberLLM key> \
-NADIRCLAW_API_BASE=https://api.uberllm.dev/v1 \
+OPENAI_API_KEY=<your MartLLM key> \
+NADIRCLAW_API_BASE=https://api.martllm.com/v1 \
 NADIRCLAW_SIMPLE_MODEL=openai/qwen/qwen3.7-flash \
 NADIRCLAW_MID_MODEL=openai/deepseek/deepseek-v4.1-flash \
 NADIRCLAW_COMPLEX_MODEL=openai/anthropic/claude-sonnet-4.6 \
 nadirclaw serve --verbose
 ```
 
-UberLLM model IDs already contain a vendor segment (`deepseek/deepseek-v4.1-flash`),
+MartLLM model IDs already contain a vendor segment (`deepseek/deepseek-v4.1-flash`),
 so keep NadirClaw's `openai/` prefix in front of it: LiteLLM strips the first
 `openai/` and sends `deepseek/deepseek-v4.1-flash` to the gateway. The key goes
 in `OPENAI_API_KEY` (or `nadirclaw auth add --provider openai`) because these are `openai/` models.
 The public model list (no key needed) is at
-<https://api.uberllm.dev/v1/models>; swap any tier for another ID from it.
+<https://api.martllm.com/v1/models>; swap any tier for another ID from it.
 
 ## Pricing & capabilities: `models.local.json`
 
 So the cost tracker and savings report use the gateway's prices, add the three
 models to `~/.nadirclaw/models.local.json`. The numbers below are the USD per
-1M token prices that `https://api.uberllm.dev/v1/models` published on
-2026-11-12. **They are a snapshot: gateway prices drift faster than this
-repo's release cadence, so re-check <https://uberllm.dev/models> before relying
+1M token prices that `https://api.martllm.com/v1/models` published on
+2026-12-08. **They are a snapshot: gateway prices drift faster than this
+repo's release cadence, so re-check <https://martllm.com/models> before relying
 on them.**
 
 ```json
 {
   "models": {
     "openai/qwen/qwen3.7-flash": {
-      "cost_per_m_input": 0.0108,
-      "cost_per_m_output": 0.0468,
+      "cost_per_m_input": 0.006745,
+      "cost_per_m_output": 0.029226,
       "has_vision": true
     },
     "openai/deepseek/deepseek-v4.1-flash": {
-      "cost_per_m_input": 0.00594,
-      "cost_per_m_output": 0.108,
+      "cost_per_m_input": 0.020586,
+      "cost_per_m_output": 0.08235,
       "has_vision": true
     },
     "openai/anthropic/claude-sonnet-4.6": {
-      "cost_per_m_input": 1.26,
-      "cost_per_m_output": 6.3,
+      "cost_per_m_input": 1.47,
+      "cost_per_m_output": 7.35,
       "has_vision": true
     }
   }
@@ -66,7 +66,7 @@ on them.**
    probe goes to the gateway, the same as `nadirclaw serve`. NadirClaw 0.25.3
    and earlier ignored it in `nadirclaw test` and sent the probe to
    `api.openai.com` with your gateway key; on those versions also
-   `export OPENAI_API_BASE=https://api.uberllm.dev/v1` for the run.
+   `export OPENAI_API_BASE=https://api.martllm.com/v1` for the run.
 
    ```bash
    nadirclaw test                       # simple + complex tiers
@@ -84,13 +84,13 @@ on them.**
    Each routed model should show a cost from the prices above, not a fallback
    of $0. (In a test run a simple and a complex prompt were routed to the simple
    and complex tiers and both showed up with their own cost.)
-3. **Check the balance.** `GET https://api.uberllm.dev/v1/balance` with the same
+3. **Check the balance.** `GET https://api.martllm.com/v1/balance` with the same
    key returns `balance_usd`, `held_usd` and `available_usd`, which you can
    compare against NadirClaw's own cost report.
 
 ## Caveats
 
-- **Independent gateway.** UberLLM is not Qwen, DeepSeek or Anthropic; the IDs
+- **Independent gateway.** MartLLM is not Qwen, DeepSeek or Anthropic; the IDs
   are the gateway's labels for the models it serves.
 - **Prices drift; `/v1/models` is the source of truth.** Re-pull it and update
   `models.local.json` from time to time.
