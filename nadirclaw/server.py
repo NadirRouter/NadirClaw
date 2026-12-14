@@ -782,6 +782,17 @@ def _get_gemini_client(api_key: Optional[str]):
         return _gemini_clients[cache_key]
 
 
+def _gemini_completion_tokens(usage: Any) -> int:
+    """Output tokens Gemini bills: visible candidates plus thinking tokens.
+
+    ``candidates_token_count`` excludes ``thoughts_token_count``, so reading it
+    alone under-reports (and under-charges the budget) for thinking models.
+    """
+    candidates = getattr(usage, "candidates_token_count", 0) or 0
+    thoughts = getattr(usage, "thoughts_token_count", 0) or 0
+    return candidates + thoughts
+
+
 async def _call_gemini(
     model: str,
     request: "ChatCompletionRequest",
@@ -922,7 +933,7 @@ async def _call_gemini(
     # Extract usage metadata
     usage = getattr(response, "usage_metadata", None)
     prompt_tokens = getattr(usage, "prompt_token_count", 0) or 0
-    completion_tokens = getattr(usage, "candidates_token_count", 0) or 0
+    completion_tokens = _gemini_completion_tokens(usage)
 
     # Extract finish reason and content
     finish_reason = "stop"
@@ -2218,7 +2229,7 @@ async def _stream_gemini(
         if um:
             usage = {
                 "prompt_tokens": getattr(um, "prompt_token_count", 0) or 0,
-                "completion_tokens": getattr(um, "candidates_token_count", 0) or 0,
+                "completion_tokens": _gemini_completion_tokens(um),
             }
 
         finish_reason = None
