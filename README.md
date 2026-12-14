@@ -41,7 +41,7 @@
 
 ## Why NadirClaw?
 
-Most LLM requests don't need a premium model. In typical coding sessions, **60-70% of prompts are simple** — reading files, short questions, formatting. They can be handled by models that cost 10-20x less.
+Most LLM requests don't need a premium model. In a typical coding session **many prompts are simple**: reading files, short questions, formatting. A model that costs a fraction as much can handle them.
 
 ```
 $ nadirclaw serve
@@ -53,7 +53,7 @@ COMPLEX "Refactor auth module..."   → claude-sonnet    $0.098
 COMPLEX "Debug race condition..."   → gpt-5.2          $0.450
 SIMPLE  "Write a docstring"         → gemini-flash    $0.0002
 
-3 of 5 routed cheaper · $0.549 vs $1.37 all-premium · 60% saved
+3 of 5 routed cheaper · $0.549 vs $1.37 all-premium
 ```
 
 - **Cut AI API costs** — how much depends on your prompt mix, so NadirClaw measures it per request
@@ -83,11 +83,13 @@ Three moves, on every request:
   <img src="docs/images/proof.svg" alt="RouterBench reference-assisted research ceiling: −60% cost, 98.3% quality preserved, 0.961 verifier AUROC. Not production performance." width="100%" />
 </p>
 
-NadirClaw and hosted Nadir share the same routing architecture. The numbers
-below are from the trained classifier + DeBERTa verifier in hosted Nadir;
-the NadirClaw classifier uses a simpler binary centroid that trades
-some accuracy for zero training cost. Both run the same cascade rule
-engine (`nadirclaw/cascade_rules/`).
+These are research results, not the performance of NadirClaw or of hosted
+Nadir. They come from a Nadir research run with a trained classifier and a
+DeBERTa verifier that was given the expensive model's answer. Neither
+NadirClaw nor hosted Nadir has that answer in production. The NadirClaw
+classifier is a simpler binary centroid that trades some accuracy for zero
+training cost. Both run the same cascade rule engine
+(`nadirclaw/cascade_rules/`).
 
 ### RouterBench (held-out, n=11,420): reference-assisted research ceiling
 
@@ -1463,10 +1465,12 @@ NadirClaw uses a binary complexity classifier based on sentence embeddings:
 
 The key insight: **most prompts don't need the most expensive model.**
 
-In real-world coding assistant usage:
-- **60-70%** of prompts work fine on cheap models (Haiku, GPT-4o-mini, Gemini Flash)
-- **20-30%** need mid-tier (Sonnet, GPT-4o, Gemini Pro)
-- **5-10%** need flagship (Opus, o1, o3)
+In coding assistant usage, prompts tend to fall into three groups:
+- Many work fine on cheap models (Haiku, GPT-4o-mini, Gemini Flash)
+- Some need a mid-tier model (Sonnet, GPT-4o, Gemini Pro)
+- A few need a flagship (Opus, o1, o3)
+
+The split depends on your work, so NadirClaw reports it for your own traffic (`nadirclaw report`).
 
 But without a classifier, everything hits the expensive default. NadirClaw's job is to route smartly without breaking your workflow.
 
@@ -1496,7 +1500,7 @@ A typical 8-hour coding day with Claude Code (tracked via JSONL session logs):
   - Cost: $1.12
 - Total cost: **$10.29**
 
-**Savings: $13.89 (57% reduction)**
+**Difference in this one session: $13.89**
 
 ### Example: OpenClaw Agent
 
@@ -1512,13 +1516,13 @@ Running an autonomous agent for 24 hours with mixed tasks (file operations, web 
 - Complex tier (32%): 132 calls to `gpt-4.1`
 - Total cost: **$11.92**
 
-**Savings: $19.53 (62% reduction)**
+**Difference in this one run: $19.53**
 
 ### What Gets Routed Where?
 
-Based on 10,000+ production prompts:
+Typical examples:
 
-**Simple tier (typically 60-70% of requests):**
+**Simple tier:**
 - "What does this function do?"
 - "Read the file at src/main.py"
 - "Add a docstring to this class"
@@ -1526,7 +1530,7 @@ Based on 10,000+ production prompts:
 - "What's the error on line 42?"
 - "Continue with that approach"
 
-**Complex tier (30-40% of requests):**
+**Complex tier:**
 - "Refactor this module to use dependency injection"
 - "Design a caching layer for this API"
 - "Explain the tradeoffs between these architectures"
