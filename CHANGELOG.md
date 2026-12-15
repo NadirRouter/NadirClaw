@@ -4,6 +4,15 @@ All notable changes to NadirClaw will be documented in this file.
 
 ## [Unreleased]
 
+## [0.26.3] - 2026-12-15
+
+### Fixed
+- **Gemini thinking tokens count as completion tokens.** Gemini thinking models report thinking tokens in `thoughts_token_count`, billed as output, apart from the visible answer. NadirClaw counted only the visible answer, so `usage.completion_tokens`, `total_tokens`, the budget tracker's daily spend and the request log were too low. They now include thinking tokens, in both the normal and streaming paths. (#132)
+
+### Docs
+- **README and PyPI page drop unmeasured percentages.** No "60-70% of prompts are simple" share, no "60% saved" in the demo, and the two example sessions keep their dollar figures without percentages. The RouterBench table is described as a research run where the verifier had the expensive model's answer, not as NadirClaw or hosted Nadir performance. (#131)
+- The one-gateway-key provider example names MartLLM, formerly UberLLM. (#130)
+
 ## [0.26.2] - 2026-12-07
 
 ### Fixed
