@@ -6,8 +6,8 @@ as the concrete case. It is **not an endorsement**. Hopscotch is operated
 independently from the model labs it serves. The general recipe is the same as
 in the [Starveri example](starveri.md) and the
 [MartLLM example](uberllm.md); what this page adds is how to handle a gateway
-whose model IDs must name the serving provider, whose model list needs a key,
-and which has no embeddings endpoint.
+whose model IDs must name the serving provider and whose model list needs a
+key.
 
 No NadirClaw code change is needed for this. Everything below is configuration
 you already control.
@@ -106,10 +106,10 @@ are thousandths of a US dollar per 1M tokens, so divide by 1000 to get
   simple tier used 214 reasoning tokens out of 222 completion tokens, and a
   complex-tier request with `max_tokens: 300` came back with an empty reply.
   Leave enough `max_tokens` headroom.
-- **No embeddings endpoint.** Hopscotch serves chat, not embeddings. Routing
-  is unaffected because NadirClaw's classifier runs locally
-  (sentence-transformers by default). If you set `NADIRCLAW_EMBEDDING_BACKEND`
-  to a remote backend, point it at another provider.
+- **Embeddings stay local.** Hopscotch also serves embeddings at
+  `/v1/embeddings` (for example `cohere/embed-english-v3.0`), but NadirClaw's
+  classifier does not use it: `NADIRCLAW_EMBEDDING_BACKEND` supports
+  `sentence-transformers` (the default) and `ollama`. Routing is unaffected.
 - **Prices drift; `/v1/models` is the source of truth.** Re-pull it and update
   `models.local.json` from time to time.
 - **Cached-input fees are not modeled.** Some models also have cached-input

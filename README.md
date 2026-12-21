@@ -705,7 +705,7 @@ override for a hosted third-party gateway — see
 [Routing NadirClaw at a custom OpenAI-compatible gateway](docs/providers/starveri.md).
 For a tier split that uses models from different labs behind one gateway key, see
 [Routing all three tiers through one gateway key](docs/providers/uberllm.md).
-For a gateway with provider-pinned model IDs and no embeddings endpoint, see
+For a gateway with provider-pinned model IDs, see
 [Routing NadirClaw tiers through Hopscotch](docs/providers/hopscotch.md).
 
 ## Usage with OpenClaw
