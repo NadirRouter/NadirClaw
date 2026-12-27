@@ -6,7 +6,7 @@ the concrete case. It is **not an endorsement**. MartLLM is operated
 independently from the model labs it serves. The general recipe is the same as
 in the [Starveri example](starveri.md); what this page adds is a tier split
 where the simple, mid and complex models come from different labs (Qwen,
-DeepSeek, Anthropic) but share one base URL and one key.
+DeepSeek, Google) but share one base URL and one key.
 
 No NadirClaw code change is needed for this — everything below is configuration
 you already control.
@@ -18,7 +18,7 @@ OPENAI_API_KEY=<your MartLLM key> \
 NADIRCLAW_API_BASE=https://api.martllm.com/v1 \
 NADIRCLAW_SIMPLE_MODEL=openai/qwen/qwen3.7-flash \
 NADIRCLAW_MID_MODEL=openai/deepseek/deepseek-v4.1-flash \
-NADIRCLAW_COMPLEX_MODEL=openai/anthropic/claude-sonnet-4.6 \
+NADIRCLAW_COMPLEX_MODEL=openai/google/gemini-3.1-pro-preview \
 nadirclaw serve --verbose
 ```
 
@@ -34,7 +34,7 @@ The public model list (no key needed) is at
 So the cost tracker and savings report use the gateway's prices, add the three
 models to `~/.nadirclaw/models.local.json`. The numbers below are the USD per
 1M token prices that `https://api.martllm.com/v1/models` published on
-2026-12-08. **They are a snapshot: gateway prices drift faster than this
+2026-12-08 (the complex tier on 2026-12-26). **They are a snapshot: gateway prices drift faster than this
 repo's release cadence, so re-check <https://martllm.com/models> before relying
 on them.**
 
@@ -51,9 +51,9 @@ on them.**
       "cost_per_m_output": 0.08235,
       "has_vision": true
     },
-    "openai/anthropic/claude-sonnet-4.6": {
-      "cost_per_m_input": 1.47,
-      "cost_per_m_output": 7.35,
+    "openai/google/gemini-3.1-pro-preview": {
+      "cost_per_m_input": 0.875,
+      "cost_per_m_output": 5.25,
       "has_vision": true
     }
   }
@@ -74,7 +74,7 @@ on them.**
                   --complex-model openai/deepseek/deepseek-v4.1-flash   # mid tier
    ```
 
-   On 2026-11-12 all three tiers answered `ok`. The simple tier
+   On 2026-11-12 the simple and mid tiers answered `ok`. The simple tier
    (`qwen/qwen3.7-flash`) is a reasoning model: a "2+2" prompt used 171
    reasoning tokens out of 175 completion tokens, so it spends more completion
    tokens than `max_tokens` or the visible answer suggests.
@@ -90,7 +90,7 @@ on them.**
 
 ## Caveats
 
-- **Independent gateway.** MartLLM is not Qwen, DeepSeek or Anthropic; the IDs
+- **Independent gateway.** MartLLM is not Qwen, DeepSeek or Google; the IDs
   are the gateway's labels for the models it serves.
 - **Prices drift; `/v1/models` is the source of truth.** Re-pull it and update
   `models.local.json` from time to time.
