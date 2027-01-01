@@ -688,7 +688,7 @@ NADIRCLAW_COMPLEX_MODEL=openai/your-large-model \
 nadirclaw serve --verbose
 ```
 
-Use the `openai/` prefix on model names so LiteLLM routes them as OpenAI-compatible. `NADIRCLAW_API_BASE` is passed to all non-Ollama, non-Gemini LiteLLM calls.
+Use the `openai/` prefix on model names so LiteLLM routes them as OpenAI-compatible. `NADIRCLAW_API_BASE` is passed to all LiteLLM calls except Ollama, Gemini and Anthropic (`claude-*`, `anthropic/`) models, which keep their own endpoints, so a Claude tier next to a gateway tier still sends your Anthropic key only to Anthropic.
 
 You can also mix custom endpoints with cloud providers:
 

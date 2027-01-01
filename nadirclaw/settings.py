@@ -71,7 +71,8 @@ class Settings:
     def API_BASE(self) -> str:
         """Custom base URL for OpenAI-compatible endpoints (vLLM, LocalAI, etc.).
 
-        When set, passed as api_base to all non-Ollama, non-Gemini LiteLLM calls.
+        When set, passed as api_base to all LiteLLM calls except Ollama,
+        Gemini and Anthropic models, which keep their own endpoints.
         """
         return os.getenv("NADIRCLAW_API_BASE", "")
 

@@ -23,8 +23,8 @@ nadirclaw serve --verbose
 ```
 
 Use the `openai/` prefix on every model name so LiteLLM treats them as
-OpenAI-compatible. `NADIRCLAW_API_BASE` is passed to all non-Ollama,
-non-Gemini LiteLLM calls. The `NADIRCLAW_MID_MODEL` tier is optional; if you
+OpenAI-compatible. `NADIRCLAW_API_BASE` is passed to all LiteLLM
+calls except Ollama, Gemini and Anthropic models. The `NADIRCLAW_MID_MODEL` tier is optional; if you
 omit it, NadirClaw falls back to the simple model for the mid tier.
 
 ## Pricing & capabilities: `models.local.json`

@@ -4,6 +4,9 @@ All notable changes to NadirClaw will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- **`NADIRCLAW_API_BASE` no longer sends Claude calls, and the Anthropic key, to the custom endpoint.** The base URL was passed to every non-Ollama, non-Gemini LiteLLM call, so the README's "local model for simple, cloud for complex" setup (`openai/local-llama` plus `claude-sonnet-5-5`) sent the Claude tier and the Anthropic key to the OpenAI-compatible server. Anthropic models (`claude-*`, `anthropic/`) now keep Anthropic's endpoint in `nadirclaw serve` and `nadirclaw test`. Reported in #139.
+
 ## [0.26.3] - 2026-12-15
 
 ### Fixed
