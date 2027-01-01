@@ -90,20 +90,21 @@ models to `~/.nadirclaw/models.local.json`. The numbers below are the USD per
   gateway's labels for the models it serves.
 - **A reached key limit is not a rate limit.** An AI API key can have a monthly
   limit. When a request could cost more than what is left, the gateway answers
-  402 `key_limit_reached`, not 429. The following was seen on 2026-12-31 with
-  NadirClaw 0.26.3 and `nadirclaw serve --verbose` against a local server that
-  returns the gateway's documented refusal, not with a real key at its limit:
-  - NadirClaw treats it as an ordinary failure and tries the fallback chain.
-    Every tier here uses the same key, so each call is refused, and the log ends
-    with `All models in fallback chain exhausted` (`All streaming models
-    exhausted` for a stream).
-  - Without streaming, the client gets a 500 with `An internal error occurred`
-    and a request ID. The gateway's message, which names the limit, is only in
-    the log.
-  - With streaming, the client gets a 200 with the text "All configured models
-    are currently unavailable. Please try again shortly." and
-    `finish_reason: stop`. This is easy to misread: trying again does not help,
-    and these log lines do not name the limit.
+  402 `key_limit_reached`, not 429. NadirClaw treats it as an ordinary failure
+  and tries the fallback chain. Every tier here uses the same key, so each call
+  is refused, and the log ends with `All models in fallback chain exhausted`
+  (`All streaming models exhausted` for a stream). Since the release after
+  0.26.3, the client then sees the cause:
+  - Without streaming, the client gets a 402 whose `detail` carries the
+    gateway's message (`Upstream provider returned HTTP 402: <message>`) and a
+    request ID.
+  - With streaming, the response is already a 200 when the calls fail, so the
+    stream's text names the status and the gateway's message and says that
+    retrying will not help, followed by `finish_reason: stop`.
+
+  NadirClaw 0.26.3 and earlier return a 500 `An internal error occurred`
+  instead, or, for a stream, "All configured models are currently unavailable.
+  Please try again shortly.", and the gateway's message is only in the log.
 
   When its probe is refused, `nadirclaw test` shows the gateway's message. The
   fix is on the key, not in the fallback chain: raise its limit, or wait for the
