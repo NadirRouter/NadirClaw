@@ -167,16 +167,19 @@ def test_normal_reply_has_no_note():
     assert "Note:" not in result.output
 
 
-def test_server_api_base_rule(monkeypatch):
+def test_server_api_base_rule():
     """The server's calls use the same rule as the probe."""
+    from types import SimpleNamespace
+
     from nadirclaw.server import _api_base_for
 
-    monkeypatch.setenv("NADIRCLAW_API_BASE", "https://gateway.example/v1")
-    assert _api_base_for("openai/qwen3") == "https://gateway.example/v1"
-    assert _api_base_for("minimax/MiniMax-M3") == "https://gateway.example/v1"
+    cfg = SimpleNamespace(API_BASE="https://gateway.example/v1", OLLAMA_API_BASE="http://localhost:11434")
+    assert _api_base_for("openai/qwen3", cfg) == "https://gateway.example/v1"
+    assert _api_base_for("minimax/MiniMax-M3", cfg) == "https://gateway.example/v1"
     # A gateway's own label for a Claude model is still an openai/ model.
-    assert _api_base_for("openai/anthropic/claude-sonnet-5-5") == "https://gateway.example/v1"
+    assert _api_base_for("openai/anthropic/claude-sonnet-5-5", cfg) == "https://gateway.example/v1"
+    assert _api_base_for("ollama/llama3", cfg) == "http://localhost:11434"
     for model in ("claude-sonnet-5-5", "anthropic/claude-opus-5", "gemini/gemini-2.5-pro"):
-        assert _api_base_for(model) is None
-    monkeypatch.setenv("NADIRCLAW_API_BASE", "")
-    assert _api_base_for("openai/qwen3") is None
+        assert _api_base_for(model, cfg) is None
+    cfg.API_BASE = ""
+    assert _api_base_for("openai/qwen3", cfg) is None
