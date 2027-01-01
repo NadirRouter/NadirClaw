@@ -351,6 +351,45 @@ _API_KEY_PATTERN = re.compile(
     r"|gho_[a-zA-Z0-9]{20,}|xox[bpars]-[a-zA-Z0-9-]{10,})"
 )
 
+# Upstream statuses that mean "this key/account cannot make the call": retrying
+# or waiting does not help, so they are surfaced to the client as-is.
+_UPSTREAM_ACCOUNT_STATUSES = (401, 402, 403)
+_LITELLM_PREFIX = re.compile(r"^(?:litellm\.\w+:\s*|\w+Error:\s*|\w+Exception\s*-\s*)+")
+_LONG_TOKEN = re.compile(r"\b(?:Bearer\s+)?[A-Za-z0-9_\-.]{32,}\b")
+
+
+def _upstream_account_error(error: BaseException) -> tuple[int, str] | None:
+    """(status, sanitized message) if ``error`` is an upstream 401/402/403, else None.
+
+    The message is the provider's own error text (JSON ``error.message`` when the
+    body is JSON), with key-shaped strings redacted and length capped, so it is
+    safe to return to the client.
+    """
+    status = getattr(error, "status_code", None)
+    if not isinstance(status, int):
+        status = getattr(error, "code", None)
+    if not isinstance(status, int) or status not in _UPSTREAM_ACCOUNT_STATUSES:
+        return None
+    text = _LITELLM_PREFIX.sub("", str(getattr(error, "message", None) or error)).strip()
+    start = text.find("{")
+    if start != -1:
+        try:
+            body = json.loads(text[start:])
+            err = body.get("error", body) if isinstance(body, dict) else None
+            if isinstance(err, dict) and err.get("message"):
+                text = str(err["message"])
+                if err.get("code"):
+                    text += f" ({err['code']})"
+            elif isinstance(err, str):
+                text = err
+        except ValueError:
+            pass
+    text = _API_KEY_PATTERN.sub("[redacted]", text)
+    text = _LONG_TOKEN.sub("[redacted]", text)
+    text = " ".join(text.split())[:300] or f"HTTP {status}"
+    return status, text
+
+
 _log_lock = Lock()
 _log_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="nadirclaw-log")
 
@@ -1240,6 +1279,8 @@ async def _call_litellm(
         response = await litellm.acompletion(**call_kwargs, **_provider_timeout_kwargs(litellm_model))
     except Exception as e:
         # Catch rate limit errors from any provider through LiteLLM
+        if _upstream_account_error(e):
+            raise  # 401/402/403 is an account problem, not a rate limit
         err_str = str(e).lower()
         if "429" in err_str or "rate" in err_str or "quota" in err_str or "resource_exhausted" in err_str:
             logger.warning("LiteLLM 429 rate limit for model=%s: %s", litellm_model, e)
@@ -1909,6 +1950,13 @@ async def chat_completions(
             "error": str(e),
             "total_latency_ms": elapsed_ms,
         })
+        upstream = _upstream_account_error(e)
+        if upstream:
+            status, message = upstream
+            raise HTTPException(
+                status_code=status,
+                detail=f"Upstream provider returned HTTP {status}: {message} (request ID {request_id})",
+            )
         raise HTTPException(
             status_code=500,
             detail=f"An internal error occurred. Request ID: {request_id}",
@@ -2083,6 +2131,8 @@ async def _stream_litellm(
     try:
         response = await litellm.acompletion(**call_kwargs, **_provider_timeout_kwargs(litellm_model))
     except Exception as e:
+        if _upstream_account_error(e):
+            raise  # 401/402/403 is an account problem, not a rate limit
         err_str = str(e).lower()
         if "429" in err_str or "rate" in err_str or "quota" in err_str or "resource_exhausted" in err_str:
             raise RateLimitExhausted(model=model, retry_after=60)
@@ -2416,6 +2466,14 @@ async def _stream_with_fallback(
 
     # All models exhausted
     logger.error("All streaming models exhausted: %s", failed_models)
+    upstream = _upstream_account_error(last_error) if last_error else None
+    if upstream:
+        notice = (
+            f"⚠️ Upstream provider returned HTTP {upstream[0]}: {upstream[1]}. "
+            "Retrying will not help until the key or account is fixed."
+        )
+    else:
+        notice = "⚠️ All configured models are currently unavailable. Please try again shortly."
     error_chunk = {
         "id": request_id,
         "object": "chat.completion.chunk",
@@ -2423,7 +2481,7 @@ async def _stream_with_fallback(
         "model": selected_model,
         "choices": [{
             "index": 0,
-            "delta": {"role": "assistant", "content": "⚠️ All configured models are currently unavailable. Please try again shortly."},
+            "delta": {"role": "assistant", "content": notice},
             "finish_reason": None,
         }],
     }

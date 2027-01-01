@@ -4,6 +4,9 @@ All notable changes to NadirClaw will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- **An upstream 401, 402 or 403 reaches the client when every fallback fails.** A key at its limit, a bad key or a refused account is an account problem that retrying does not fix. Before, a non-streaming request got a 500 "An internal error occurred" and a stream got "All configured models are currently unavailable. Please try again shortly.", with the provider's message only in the log. Now a non-streaming request gets the upstream status with the provider's message (keys redacted, capped at 300 characters), and a stream's notice names the status and message and says retrying will not help. A 401/402/403 is also no longer taken for a rate limit when its text mentions "rate" or "quota". 429 and 5xx behave as before.
+
 ## [0.26.3] - 2026-12-15
 
 ### Fixed
