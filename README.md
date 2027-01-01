@@ -707,6 +707,8 @@ For a tier split that uses models from different labs behind one gateway key, se
 [Routing all three tiers through one gateway key](docs/providers/uberllm.md).
 For a gateway with provider-pinned model IDs, see
 [Routing NadirClaw tiers through Hopscotch](docs/providers/hopscotch.md).
+For a gateway key with a monthly limit, see
+[Routing NadirClaw tiers through AI API](docs/providers/aiapi-network.md).
 
 ## Usage with OpenClaw
 
