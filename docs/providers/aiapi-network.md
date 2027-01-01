@@ -113,9 +113,13 @@ models to `~/.nadirclaw/models.local.json`. The numbers below are the USD per
   `max_tokens`, an answer can be cut to what is left on the key
   (`finish_reason: length`), and it is refused when that covers fewer than 4,000
   tokens.
-- **Keep every tier on gateway models.** `NADIRCLAW_API_BASE` applies to all
-  non-Ollama, non-Gemini LiteLLM calls. A tier set to `claude-sonnet-5-5`, for
-  example, would also go to this address, with your Anthropic key.
+- **Keep every tier on gateway models.** From the release after 0.26.3,
+  Anthropic models (`claude-*`, `anthropic/`) keep Anthropic's endpoint, like
+  Ollama and Gemini, so a Claude tier next to these gateway tiers uses your
+  Anthropic key only with Anthropic. On 0.26.3 and earlier,
+  `NADIRCLAW_API_BASE` applies to all non-Ollama, non-Gemini LiteLLM calls, and
+  a tier set to `claude-sonnet-5-5` would also go to this address, with your
+  Anthropic key. Other providers' models still go to this address.
 - **Prices drift; `/v1/models` is the source of truth.** Re-pull it and update
   `models.local.json` from time to time.
 - **Cached-input fees are not modeled.** The gateway also has cached-input

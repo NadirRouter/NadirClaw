@@ -174,6 +174,8 @@ def test_server_api_base_rule(monkeypatch):
     monkeypatch.setenv("NADIRCLAW_API_BASE", "https://gateway.example/v1")
     assert _api_base_for("openai/qwen3") == "https://gateway.example/v1"
     assert _api_base_for("minimax/MiniMax-M3") == "https://gateway.example/v1"
+    # A gateway's own label for a Claude model is still an openai/ model.
+    assert _api_base_for("openai/anthropic/claude-sonnet-5-5") == "https://gateway.example/v1"
     for model in ("claude-sonnet-5-5", "anthropic/claude-opus-5", "gemini/gemini-2.5-pro"):
         assert _api_base_for(model) is None
     monkeypatch.setenv("NADIRCLAW_API_BASE", "")
