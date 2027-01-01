@@ -1020,6 +1020,23 @@ _GPT6_NONE_EFFORT_MODELS = ("gpt-6-luna", "gpt-6-sol", "gpt-6.1-terra")
 _REASONING_REJECTED_PARAMS = ("temperature", "top_p", "top_logprobs", "logprobs")
 
 
+def _api_base_for(litellm_model: str, cfg=settings) -> str | None:
+    """Base URL for a LiteLLM call, or None for the provider's own endpoint.
+
+    NADIRCLAW_API_BASE is for OpenAI-compatible endpoints. Anthropic models
+    keep Anthropic's endpoint: otherwise a mixed setup (gateway for one tier,
+    Claude for another) sends the Anthropic key to the gateway. Gemini is
+    called natively and never reaches LiteLLM with this base.
+    """
+    if litellm_model.startswith(("ollama/", "ollama_chat/")):
+        return cfg.OLLAMA_API_BASE
+    if not cfg.API_BASE or litellm_model.startswith("gemini/"):
+        return None
+    if litellm_model.startswith(("claude", "anthropic/")):
+        return None
+    return cfg.API_BASE
+
+
 def _apply_gpt6_reasoning_rules(litellm_model: str, call_kwargs: dict[str, Any]) -> None:
     """Keep a chat call that worked on GPT-4.1 valid on a GPT-6 model.
 
@@ -1230,10 +1247,9 @@ async def _call_litellm(
                 call_kwargs["api_key"] = api_key
 
     # Pass api_base for Ollama or custom OpenAI-compatible endpoints
-    if litellm_model.startswith("ollama/") or litellm_model.startswith("ollama_chat/"):
-        call_kwargs["api_base"] = settings.OLLAMA_API_BASE
-    elif settings.API_BASE and "api_base" not in call_kwargs:
-        call_kwargs["api_base"] = settings.API_BASE
+    api_base = _api_base_for(litellm_model)
+    if api_base and (litellm_model.startswith(("ollama/", "ollama_chat/")) or "api_base" not in call_kwargs):
+        call_kwargs["api_base"] = api_base
 
     logger.debug("Calling LiteLLM: model=%s (provider=%s)", litellm_model, provider)
     try:
@@ -2075,10 +2091,9 @@ async def _stream_litellm(
         if api_key:
             call_kwargs["api_key"] = api_key
 
-    if litellm_model.startswith("ollama/") or litellm_model.startswith("ollama_chat/"):
-        call_kwargs["api_base"] = settings.OLLAMA_API_BASE
-    elif settings.API_BASE and "api_base" not in call_kwargs:
-        call_kwargs["api_base"] = settings.API_BASE
+    api_base = _api_base_for(litellm_model)
+    if api_base and (litellm_model.startswith(("ollama/", "ollama_chat/")) or "api_base" not in call_kwargs):
+        call_kwargs["api_base"] = api_base
 
     try:
         response = await litellm.acompletion(**call_kwargs, **_provider_timeout_kwargs(litellm_model))

@@ -94,6 +94,24 @@ def test_custom_api_base_is_passed_to_probe():
     assert "api_base" not in calls["gemini/gemini-2.5-pro"]
 
 
+def test_custom_api_base_is_not_sent_to_anthropic_probe():
+    """A Claude tier keeps Anthropic's endpoint: the README's mixed setup
+    (gateway for simple, Claude for complex) must not send the Anthropic key
+    to the gateway."""
+    with patch("nadirclaw.credentials.get_credential", return_value=None), \
+         patch("nadirclaw.settings.settings") as mock_settings, \
+         patch("litellm.completion", return_value=_ok_resp()) as mock_litellm:
+        mock_settings.SIMPLE_MODEL = "openai/local-llama"
+        mock_settings.COMPLEX_MODEL = "claude-sonnet-5-5"
+        mock_settings.API_BASE = "http://localhost:8000/v1"
+        result = CliRunner().invoke(main, ["test"])
+
+    assert result.exit_code == 0, result.output
+    calls = {c.kwargs["model"]: c.kwargs for c in mock_litellm.call_args_list}
+    assert calls["openai/local-llama"]["api_base"] == "http://localhost:8000/v1"
+    assert "api_base" not in calls["claude-sonnet-5-5"]
+
+
 def _resp(content, finish_reason):
     fake_resp = MagicMock()
     fake_resp.choices = [MagicMock()]
@@ -147,3 +165,21 @@ def test_normal_reply_has_no_note():
 
     assert result.exit_code == 0, result.output
     assert "Note:" not in result.output
+
+
+def test_server_api_base_rule():
+    """The server's calls use the same rule as the probe."""
+    from types import SimpleNamespace
+
+    from nadirclaw.server import _api_base_for
+
+    cfg = SimpleNamespace(API_BASE="https://gateway.example/v1", OLLAMA_API_BASE="http://localhost:11434")
+    assert _api_base_for("openai/qwen3", cfg) == "https://gateway.example/v1"
+    assert _api_base_for("minimax/MiniMax-M3", cfg) == "https://gateway.example/v1"
+    # A gateway's own label for a Claude model is still an openai/ model.
+    assert _api_base_for("openai/anthropic/claude-sonnet-5-5", cfg) == "https://gateway.example/v1"
+    assert _api_base_for("ollama/llama3", cfg) == "http://localhost:11434"
+    for model in ("claude-sonnet-5-5", "anthropic/claude-opus-5", "gemini/gemini-2.5-pro"):
+        assert _api_base_for(model, cfg) is None
+    cfg.API_BASE = ""
+    assert _api_base_for("openai/qwen3", cfg) is None

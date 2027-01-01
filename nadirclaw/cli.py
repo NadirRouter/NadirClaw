@@ -1879,15 +1879,14 @@ def test(simple_model, complex_model, timeout):
             else:
                 import litellm
 
-                from nadirclaw.server import _apply_gpt6_reasoning_rules
+                from nadirclaw.server import _api_base_for, _apply_gpt6_reasoning_rules
 
                 call_kwargs = {}
                 # Same api_base rule as the server, so the probe hits the
-                # endpoint `nadirclaw serve` would use (Gemini goes native there).
-                if model.startswith(("ollama/", "ollama_chat/")):
-                    call_kwargs["api_base"] = settings.OLLAMA_API_BASE
-                elif settings.API_BASE and not model.startswith("gemini/"):
-                    call_kwargs["api_base"] = settings.API_BASE
+                # endpoint `nadirclaw serve` would use.
+                api_base = _api_base_for(model, settings)
+                if api_base:
+                    call_kwargs["api_base"] = api_base
                 # Same GPT-6 rules as the server. Without them a GPT-6 model
                 # reasons by default and can spend the whole probe budget
                 # before it writes a reply.
